@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Emmanuel Chibuogwu
+# SPDX-License-Identifier: AGPL-3.0-only
+canisters:
+  - name: wallet
+    recipe:
+      type: "@dfinity/static-site@v0.3.3"
+      configuration:
+        dir: dist
+environments:
+  - name: production
+    network: ic
+    canisters: [wallet]

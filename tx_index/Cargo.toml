@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 Emmanuel Chibuogwu
+# SPDX-License-Identifier: AGPL-3.0-only
+
+[package]
+name = "tx_index"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+candid = "=0.10.35"
+ic-cdk = "=0.20.3"
+serde = { version = "1", features = ["derive"] }

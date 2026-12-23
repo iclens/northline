@@ -1,0 +1,8 @@
+node_modules/
+.build/
+.mops/
+target/
+dist/
+*.wasm
+.env*
+*.local.json
