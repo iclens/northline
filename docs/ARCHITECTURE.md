@@ -2,6 +2,15 @@
 
 The browser uses React, TypeScript, TanStack Router and the ICP SDK. Hash routes keep deep links working when served by the asset canister. A generated Candid interface connects each client to its canister.
 
+```mermaid
+flowchart LR
+    W[Wallet in browser] -->|Submit, review, recover| P[Payments · Motoko]
+    W -->|Read balance| L[Ledger · Rust]
+    P -->|Transfer or check decision| L
+    P -->|Index receipt| I[Transaction index · Rust]
+    I -->|Read blocks| L
+```
+
 | Component | State and responsibility |
 | --- | --- |
 | Wallet | Displays orders and reads the balance directly from Ledger. Keeps optional analytics preferences and reduced motion in browser storage. |
