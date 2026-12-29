@@ -2,11 +2,15 @@
 
 Northline is a local payment desk on the Internet Computer. Review and send simulated ckUSDC payments, search the ledger history and resolve missing receipts. No tokens move. Everyone using the demo shares one test account. Use synthetic data only.
 
+![Northline payment desk showing the simulated balance and recent payments](docs/overview.png)
+
 ## Start locally
 
-Use Node 24.22.2, npm 11, [rustup](https://rustup.rs/), ICP CLI 1.8.0 and Mops 3.8.0 on macOS or Linux. The repository pins Rust 1.99.1, the Wasm target, Motoko 2.0.0, Core 2.6.2 and PocketIC 16.1.0. For a new environment with Node and rustup installed, run the following from the repository root.
+Use Node 24.22.2, npm 11, [rustup](https://rustup.rs/), ICP CLI 1.8.0 and Mops 3.8.0 on macOS or Linux. The repository pins Rust 1.99.1, the Wasm target, Motoko 2.0.0, Core 2.6.2 and PocketIC 16.1.0. For a new environment with Node and rustup installed, clone the repository and start the desk.
 
 ```bash
+git clone https://github.com/iclens/northline.git
+cd northline
 npm install --global @icp-sdk/icp-cli@1.8.0 ic-mops@3.8.0
 rustup show active-toolchain
 npm ci
@@ -38,4 +42,8 @@ The browser tests create a separate temporary network. They leave the interactiv
 
 Northline is a single shared sandbox. It has no custody, authentication or real token integration. Keep it on your own machine. It is an application fixture for local development and testing.
 
-[AGPL-3.0-only](LICENSE)
+See [Contributing](CONTRIBUTING.md) for changes and bug reports. Report security issues [privately](SECURITY.md).
+
+## License
+
+Copyright 2026 Emmanuel Chibuogwu. Northline is licensed under the [Apache License 2.0](LICENSE). Third-party dependencies retain their own licenses.

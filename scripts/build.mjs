@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 Emmanuel Chibuogwu
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 
 import { execFileSync as run } from "node:child_process";
 import { copyFileSync, mkdirSync, existsSync } from "node:fs";

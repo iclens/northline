@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 Emmanuel Chibuogwu
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 
 import type { Principal } from '@icp-sdk/core/principal';
 import type { ActorMethod } from '@icp-sdk/core/agent';
