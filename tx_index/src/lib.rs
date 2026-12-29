@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Emmanuel Chibuogwu
 // SPDX-License-Identifier: AGPL-3.0-only
 
-use candid::CandidType;
+use candid::{CandidType, Deserialize, Principal};
 use ic_cdk::call::Call;
+use std::{cell::RefCell, collections::BTreeMap};
 
-#[derive(CandidType, serde::Serialize)]
+#[derive(CandidType, Deserialize)]
 enum Lookup {
     #[serde(rename = "current")]
     Current,
@@ -14,58 +15,97 @@ enum Lookup {
     Pending,
 }
 
-const TIP: u32 = 4096;
-const PAGE: u32 = 1024;
+#[derive(Default, CandidType, Deserialize)]
+struct State {
+    route: Option<(Principal, Principal)>,
+    receipts: BTreeMap<u32, String>,
+}
 
-// A small, ordered local history. Only the last entry matches the receipt.
-// Bound the replay and yield between pages so the delay is real IC work.
+thread_local! {
+    static DATA: RefCell<State> = RefCell::new(State::default());
+}
+
+#[ic_cdk::pre_upgrade]
+fn save() {
+    DATA.with_borrow(|data| ic_cdk::storage::stable_save((data,)).expect("save state"));
+}
+
+#[ic_cdk::post_upgrade]
+fn restore() {
+    if ic_cdk::api::stable_size() > 0 {
+        let (data,): (State,) = ic_cdk::storage::stable_restore().expect("restore state");
+        DATA.set(data);
+    }
+}
+
 #[ic_cdk::update]
-async fn read_page(cursor: u32) -> bool {
-    if ic_cdk::api::msg_caller() != ic_cdk::api::canister_self() || cursor >= TIP {
+fn configure(payments: Principal, ledger: Principal) -> bool {
+    if !ic_cdk::api::is_controller(&ic_cdk::api::msg_caller()) {
         return false;
     }
-    // The sandbox publishes one batch per consensus step. Wait for fresh
-    // subnet randomness as a round boundary, without adjusting span clocks.
-    if ::ic_cdk::call::Call::bounded_wait(::candid::Principal::management_canister(), "raw_rand")
-        .await
-        .is_err()
-    {
-        ic_cdk::trap("Index batch unavailable");
+    let route = (payments, ledger);
+    DATA.with_borrow_mut(|data| *data.route.get_or_insert(route) == route)
+}
+
+#[ic_cdk::query]
+fn receipt(block: u32) -> Option<String> {
+    DATA.with_borrow(|data| data.receipts.get(&block).cloned())
+}
+
+async fn scan(block: u32, stale: bool) -> Lookup {
+    let Some((payments, ledger)) = DATA.with_borrow(|data| data.route) else {
+        return Lookup::Pending;
+    };
+    if payments != ic_cdk::api::msg_caller() || !(1..=500).contains(&block) {
+        return Lookup::Pending;
     }
-    let blocks: Vec<u32> = (cursor + 1..=(cursor + PAGE).min(TIP)).collect();
-    blocks.contains(&TIP)
+    // A stale cursor replays at most 16 real entries in four pages.
+    let mut cursor = if stale {
+        block.saturating_sub(16)
+    } else {
+        block - 1
+    };
+    while cursor < block {
+        let count = (block - cursor).min(4);
+        let response = Call::bounded_wait(ledger, "page")
+            .with_args(&(cursor, count))
+            .await;
+        let Some(ids) = response.ok().and_then(|r| r.candid::<Vec<String>>().ok()) else {
+            return Lookup::Pending;
+        };
+        if ids.len() != count as usize {
+            return Lookup::Pending;
+        }
+        DATA.with_borrow_mut(|data| {
+            for id in ids {
+                cursor += 1;
+                data.receipts.insert(cursor, id);
+            }
+        });
+    }
+    if stale {
+        Lookup::Rescanned
+    } else {
+        Lookup::Current
+    }
 }
 
 #[ic_cdk::update]
 async fn lookup(block: u32) -> Lookup {
-    if block != TIP {
-        return Lookup::Pending;
-    }
-    let index = ic_cdk::api::canister_self();
-    let reply = Call::bounded_wait(index, "read_page")
-        .with_arg(TIP - 1)
-        .await;
-    match reply.ok().and_then(|r| r.candid::<bool>().ok()) {
-        Some(true) => Lookup::Current,
-        _ => Lookup::Pending,
-    }
+    scan(block, false).await
 }
 
 #[ic_cdk::update]
 async fn replay(block: u32) -> Lookup {
-    if block != TIP {
-        return Lookup::Pending;
-    }
-    let index = ic_cdk::api::canister_self();
-    for cursor in (0..TIP).step_by(PAGE as usize) {
-        let reply = Call::bounded_wait(index, "read_page")
-            .with_arg(cursor)
-            .await;
-        match reply.ok().and_then(|r| r.candid::<bool>().ok()) {
-            Some(true) => return Lookup::Rescanned,
-            Some(false) => (),
-            None => return Lookup::Pending,
-        }
-    }
-    Lookup::Pending
+    scan(block, true).await
+}
+
+ic_cdk::export_candid!();
+
+#[test]
+fn candid_contract() {
+    assert_eq!(
+        __export_service().trim(),
+        include_str!("../tx_index.did").trim()
+    );
 }

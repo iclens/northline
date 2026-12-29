@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Emmanuel Chibuogwu
+# SPDX-License-Identifier: AGPL-3.0-only
+
+[toolchain]
+channel = "1.99.1"
+profile = "minimal"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-unknown-unknown"]

@@ -1,0 +1,44 @@
+type Settlement = record {block: nat32;};
+type Request =
+ record {
+   id: text;
+   micros: nat32;
+   recipient: nat8;
+ };
+type Receipt =
+ record {
+   block: nat32;
+   micros: nat64;
+ };
+type Payment =
+ variant {
+   confirmed: Receipt;
+   declined;
+   delayed: Receipt;
+   full;
+   invalid;
+   offline;
+   pending: Settlement;
+   processing;
+   uncertain;
+ };
+type Order =
+ record {
+   acknowledged: bool;
+   at: int;
+   request: Request;
+   result: Payment;
+ };
+type Destinations =
+ record {
+   ledger: principal;
+   tx_index: principal;
+ };
+service : {
+  acknowledge: (id: text) -> (bool);
+  history: () -> (vec Order) query;
+  pay: (request: Request, stale: bool) -> (Payment);
+  recover: (id: text) -> (Payment);
+  route: (expected: opt Destinations, next: Destinations) -> (bool);
+  serving: () -> (opt Destinations) query;
+}

@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: 2026 Emmanuel Chibuogwu
+# SPDX-License-Identifier: AGPL-3.0-only
+
+networks:
+  - name: local
+    mode: managed
+    gateway:
+      bind: 127.0.0.1
+      port: 0
+
+canisters:
+  - name: ledger
+    build:
+      steps:
+        - type: script
+          commands:
+            - node scripts/build.mjs ledger --sandbox
+  - name: tx_index
+    build:
+      steps:
+        - type: script
+          commands:
+            - node scripts/build.mjs tx_index
+  - name: payments
+    build:
+      steps:
+        - type: script
+          commands:
+            - node scripts/build.mjs payments
+  - name: wallet
+    recipe:
+      type: "@dfinity/static-site@v0.3.3"
+      configuration:
+        dir: site/dist-local
+
+environments:
+  - name: local
+    network: local
+    canisters: [ledger, tx_index, payments, wallet]
