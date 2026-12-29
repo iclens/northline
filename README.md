@@ -1,21 +1,41 @@
 # Northline
 
-A simulated payment desk on the Internet Computer. Payments (Motoko) calls a Rust ledger and a Rust transaction index. A stale cursor replays a batch of blocks before returning a receipt. No tokens move.
+Northline is a local payment desk on the Internet Computer. Review and send simulated ckUSDC payments, search the ledger history and resolve missing receipts. No tokens move. Everyone using the demo shares one test account. Use synthetic data only.
 
-## Local check
+## Start locally
 
-Use Node 24.22.2, Rust with the wasm32-unknown-unknown target, moc 2.0.0 on PATH and Motoko core 2.6.2. Set MOPS_CORE to the absolute path of the core package's src directory and POCKET_IC_BIN to the PocketIC 16.1.0 executable.
+Use Node 24.22.2, npm 11, [rustup](https://rustup.rs/), ICP CLI 1.8.0 and Mops 3.8.0 on macOS or Linux. The repository pins Rust 1.99.1, the Wasm target, Motoko 2.0.0, Core 2.6.2 and PocketIC 16.1.0. For a new environment with Node and rustup installed, run the following from the repository root.
 
-    npm ci --ignore-scripts
-    npm test
+```bash
+npm install --global @icp-sdk/icp-cli@1.8.0 ic-mops@3.8.0
+rustup show active-toolchain
+npm ci
+npm run local
+```
 
-The test compiles all three canisters, installs them on a temporary PocketIC instance, sets the payment route and checks confirmed, delayed and declined payments. It also builds the browser client against the temporary payments ID. The instance stops when the test ends.
+Open [the local desk](http://127.0.0.1:5173). The first run downloads build tools and packages, starts a project-specific loopback network, builds and installs the three backend canisters, configures their routes and publishes the wallet to a local asset canister. It also starts Vite. Subsequent runs reuse the local network state. The terminal prints the wallet URL, gateway and IDs.
 
-## Browser build
+The opening balance is 1,000 ckUSDC. Twelve sample payments settle for a total of 360, leaving **640 ckUSDC**. The payments go through the same methods as browser submissions.
 
-For an existing deployment, call route on Payments as its controller with the expected current route (empty on first setup) and the ledger and tx_index principals. Verify serving before use. Build the client for that Payments principal with either command.
+1. Choose **Send payment**, enter 5 ckUSDC and review the recipient and amount.
+2. Confirm, open the receipt, then acknowledge it. Reload and verify the acknowledgement and the new balance of 635.
+3. Open **Developer sandbox** and repeat the last request ID. The balance stays at 635.
+4. Try **Insufficient balance** to record a decline, or replay a stale index cursor to compare receipt processing.
 
-    npm run build -- engine PAYMENTS_CANISTER_ID
-    npm run build -- ordinary PAYMENTS_CANISTER_ID
+Stop Vite with Ctrl+C. Run `npm run local:stop` to stop the local network without deleting its records. See [local development](docs/DEVELOPMENT.md) for reset, builds and troubleshooting.
 
-The build replaces site/dist. The browser uses the public Internet Computer gateway. Building does not install or upgrade any canister. Do not use this sample for real payments.
+## Check the app
+
+```bash
+npm run check
+npx --no playwright install chromium
+npm run test:e2e
+```
+
+The browser tests create a separate temporary network. They leave the interactive account alone. See [testing and recovery drills](docs/TESTING.md) and [architecture](docs/ARCHITECTURE.md).
+
+## Scope
+
+Northline is a single shared sandbox. It has no custody, authentication or real token integration. Keep it on your own machine. It is an application fixture for local development and testing.
+
+[AGPL-3.0-only](LICENSE)
