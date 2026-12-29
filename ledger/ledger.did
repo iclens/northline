@@ -1,0 +1,13 @@
+type Request = record { id : text; micros : nat32; recipient : nat8 };
+type Transfer = variant {
+  settled : record { block : nat32 };
+  invalid;
+  declined;
+};
+service : {
+  balance : () -> (nat64) query;
+  configure : (principal) -> (bool);
+  decision : (text) -> (opt Transfer);
+  page : (nat32, nat32) -> (vec text);
+  transfer : (Request) -> (Transfer);
+}

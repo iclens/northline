@@ -3,6 +3,11 @@ node_modules/
 .mops/
 target/
 dist/
+dist-local/
 *.wasm
 .env*
 *.local.json
+
+.icp/
+playwright-report/
+test-results/

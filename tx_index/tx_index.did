@@ -1,0 +1,7 @@
+type Lookup = variant { pending; current; rescanned };
+service : {
+  configure : (principal, principal) -> (bool);
+  lookup : (nat32) -> (Lookup);
+  receipt : (nat32) -> (opt text) query;
+  replay : (nat32) -> (Lookup);
+}

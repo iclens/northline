@@ -5,14 +5,37 @@
   "type": "module",
   "license": "AGPL-3.0-only",
   "scripts": {
-    "test": "node local.mjs",
-    "build": "node build.mjs"
+    "test": "npm run test:integration",
+    "build": "node build.mjs",
+    "local": "node scripts/local.mjs && npm run dev",
+    "dev": "vite",
+    "local:stop": "icp network stop local",
+    "local:prepare": "node scripts/local.mjs",
+    "bindings": "node scripts/build.mjs payments && node scripts/bindings.mjs",
+    "test:integration": "node --test tests/integration.mjs",
+    "typecheck": "tsc --noEmit",
+    "scenario": "node scripts/scenario.mjs",
+    "local:reset": "node scripts/reset.mjs && npm run local:prepare",
+    "check": "npm run typecheck && npm test && npm run build:check",
+    "build:check": "node tests/build.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@icp-sdk/core": "6.1.1"
+    "@icp-sdk/core": "6.1.1",
+    "@tanstack/react-router": "1.172.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@dfinity/pic": "0.25.0",
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "6.0.3",
     "vite": "8.3.8"
+  },
+  "engines": {
+    "node": ">=24.22.2"
   }
 }

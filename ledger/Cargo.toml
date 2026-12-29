@@ -13,3 +13,6 @@ crate-type = ["cdylib"]
 candid = "=0.10.35"
 ic-cdk = "=0.20.3"
 serde = { version = "1", features = ["derive"] }
+
+[features]
+sandbox = []
