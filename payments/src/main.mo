@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 Emmanuel Chibuogwu
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 
 import Array "mo:core/Array";
 import Principal "mo:core/Principal";

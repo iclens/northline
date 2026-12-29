@@ -38,4 +38,6 @@ The browser tests create a separate temporary network. They leave the interactiv
 
 Northline is a single shared sandbox. It has no custody, authentication or real token integration. Keep it on your own machine. It is an application fixture for local development and testing.
 
-[AGPL-3.0-only](LICENSE)
+## License
+
+Copyright 2026 Emmanuel Chibuogwu. Northline is licensed under the [Apache License 2.0](LICENSE). Third-party dependencies retain their own licenses.
