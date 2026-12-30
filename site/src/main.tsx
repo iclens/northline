@@ -38,7 +38,8 @@ function Settings() {
       <h1>Preferences</h1>
       <h2>Privacy</h2>
       <p>
-        No analytics are installed. Your choice is saved only in this browser.
+        This demo saves your choice in this browser. It does not control analytics
+        added separately to the site.
       </p>
       <label>
         Optional analytics
